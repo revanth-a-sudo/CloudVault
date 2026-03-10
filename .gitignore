@@ -55,3 +55,8 @@ cloudflared-linux-amd64.deb
 # Misc
 *.bak
 *.tmp
+venv/
+uploads/
+__pycache__/
+*.pyc
+.env
