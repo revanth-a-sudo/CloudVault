@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Success{% endblock %}
+
+{% block navbar %}
+<nav class="navbar">
+    <div class="nav-brand">
+        <svg class="nav-cloud-icon" viewBox="0 0 640 512" fill="currentColor">
+            <path
+                d="M537.6 226.6c4.1-10.7 6.4-22.4 6.4-34.6 0-53-43-96-96-96-19.7 0-38.1 6-53.3 16.2C367 64.2 315.3 32 256 32c-88.4 0-160 71.6-160 160 0 2.7.1 5.4.2 8.1C40.2 219.8 0 273.2 0 336c0 79.5 64.5 144 144 144h368c70.7 0 128-57.3 128-128 0-61.9-44-113.6-102.4-125.4z" />
+        </svg>
+        <span>CloudVault</span>
+    </div>
+    <ul class="nav-links">
+        <li><a href="/dashboard" class="nav-link">Home</a></li>
+        <li><a href="/upload" class="nav-link active">Upload</a></li>
+        <li><a href="/history" class="nav-link">History</a></li>
+        <li><a href="/logout" class="nav-link logout-link">Logout</a></li>
+    </ul>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="upload-content" style="text-align: center; padding-top: 4rem;">
+    <div class="success-icon" style="color: #10B981; margin-bottom: 2rem;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 80px; height: 80px;">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+    </div>
+
+    <h1 style="color: #1E293B; font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem;">Upload Successful!
+    </h1>
+
+    {% if is_duplicate %}
+    <p style="color: #64748B; font-size: 1.1rem;">This file already exists in the cloud. We've created a new
+        reference for you (Deduplication saved storage!).</p>
+    {% else %}
+    <p style="color: #64748B; font-size: 1.1rem;">Your file has been securely encrypted and stored.</p>
+    {% endif %}
+
+    <div style="margin-top: 3rem; display: flex; gap: 1rem; justify-content: center;">
+        <a href="/upload" class="browse-btn"
+            style="text-decoration: none; display: inline-block; width: auto; padding: 0.75rem 2rem;">Upload
+            Another</a>
+        <a href="/history" class="backup-btn"
+            style="text-decoration: none; display: inline-block; width: auto; padding: 0.75rem 2rem; margin-top: 0;">View
+            Files</a>
+    </div>
+</div>
+{% endblock %}

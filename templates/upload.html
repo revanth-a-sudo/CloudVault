@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}Upload{% endblock %}
+
+{% block description %}Upload files to CloudVault{% endblock %}
+
+{% block navbar %}
+<nav class="navbar">
+    <div class="nav-brand">
+        <svg class="nav-cloud-icon" viewBox="0 0 640 512" fill="currentColor">
+            <path
+                d="M537.6 226.6c4.1-10.7 6.4-22.4 6.4-34.6 0-53-43-96-96-96-19.7 0-38.1 6-53.3 16.2C367 64.2 315.3 32 256 32c-88.4 0-160 71.6-160 160 0 2.7.1 5.4.2 8.1C40.2 219.8 0 273.2 0 336c0 79.5 64.5 144 144 144h368c70.7 0 128-57.3 128-128 0-61.9-44-113.6-102.4-125.4z" />
+        </svg>
+        <span>CloudVault</span>
+    </div>
+    <ul class="nav-links">
+        <li><a href="/dashboard" class="nav-link">Home</a></li>
+        <li><a href="/upload" class="nav-link active">Upload</a></li>
+        <li><a href="/history" class="nav-link">History</a></li>
+        <li><a href="/logout" class="nav-link logout-link">Logout</a></li>
+    </ul>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="upload-content">
+    <div class="upload-header">
+        <h1>Upload Files</h1>
+        <p>Securely backup your files to the cloud</p>
+    </div>
+
+    <form id="uploadForm" action="/upload" method="POST" enctype="multipart/form-data" class="upload-form">
+        <div class="upload-box" id="uploadBox">
+            <input type="file" id="fileInput" name="file" hidden required>
+
+            <div class="upload-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1" />
+                    <polyline points="9 15 12 12 15 15" />
+                    <line x1="12" y1="12" x2="12" y2="21" />
+                </svg>
+            </div>
+
+            <h3 class="upload-title">Drop files here or click to browse</h3>
+            <p class="upload-subtitle">Select a file to backup to CloudVault</p>
+
+            <button type="button" class="browse-btn" id="browseBtn">
+                Browse Files
+            </button>
+
+            <div class="file-display" id="fileDisplay" style="display: none;">
+                <div class="file-info">
+                    <svg class="file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
+                        <polyline points="13 2 13 9 20 9" />
+                    </svg>
+                    <div class="file-details">
+                        <p class="file-name" id="fileName"></p>
+                        <p class="file-size" id="fileSize"></p>
+                    </div>
+                    <button type="button" class="remove-file" id="removeFile">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="backup-btn" id="backupBtn" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1" />
+                <polyline points="9 15 12 12 15 15" />
+                <line x1="12" y1="12" x2="12" y2="21" />
+            </svg>
+            Backup to Cloud
+        </button>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // File upload handling
+    const uploadBox = document.getElementById('uploadBox');
+    const fileInput = document.getElementById('fileInput');
+    const browseBtn = document.getElementById('browseBtn');
+    const fileDisplay = document.getElementById('fileDisplay');
+    const fileName = document.getElementById('fileName');
+    const fileSize = document.getElementById('fileSize');
+    const removeFile = document.getElementById('removeFile');
+    const backupBtn = document.getElementById('backupBtn');
+
+    // Browse button click - Removed duplicate listener for uploadBox click on browseBtn since uploadBox handles it via bubbling or direct click?
+    // Actually, let's keep browseBtn click just to be safe but the issue was having both.
+    // The user pointed out two listeners doing almost the same thing.
+    // Listener 1: browseBtn.addEventListener('click', () => { fileInput.click(); });
+    // Listener 2: uploadBox.addEventListener('click', ... )
+
+    // We will keep only the uploadBox listener which is more comprehensive if we structure it right,
+    // OR keep browseBtn and ensure uploadBox click doesn't double trigger if clicking the button.
+
+    // Let's rely on the specific target check in uploadBox listener to handle everything cleanly.
+
+    // Click on upload box
+    uploadBox.addEventListener('click', (e) => {
+        // If clicking on browse button, it might trigger this too if we are not careful, 
+        // but since the browse button is inside upload box, we should just handle it here.
+        if (e.target === uploadBox || e.target.closest('.upload-icon') || e.target.closest('.upload-title') || e.target.closest('.upload-subtitle') || e.target === browseBtn) {
+            fileInput.click();
+        }
+    });
+
+    // File selection
+    fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            displayFile(file);
+        }
+    });
+
+    // Drag and drop
+    uploadBox.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadBox.classList.add('drag-over');
+    });
+
+    uploadBox.addEventListener('dragleave', () => {
+        uploadBox.classList.remove('drag-over');
+    });
+
+    uploadBox.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadBox.classList.remove('drag-over');
+        const file = e.dataTransfer.files[0];
+        if (file) {
+            fileInput.files = e.dataTransfer.files;
+            displayFile(file);
+        }
+    });
+
+    // Display selected file
+    function displayFile(file) {
+        fileName.textContent = file.name;
+        fileSize.textContent = formatFileSize(file.size);
+        fileDisplay.style.display = 'block';
+        browseBtn.style.display = 'none';
+        backupBtn.disabled = false;
+    }
+
+    // Remove file
+    removeFile.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fileInput.value = '';
+        fileDisplay.style.display = 'none';
+        browseBtn.style.display = 'inline-block';
+        backupBtn.disabled = true;
+    });
+
+    // Format file size
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+    }
+
+    // Form submission
+    document.getElementById('uploadForm').addEventListener('submit', function (e) {
+        backupBtn.innerHTML = `
+            <svg class="spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+            </svg>
+            Uploading...
+        `;
+        backupBtn.disabled = true;
+    });
+</script>
+{% endblock %}
